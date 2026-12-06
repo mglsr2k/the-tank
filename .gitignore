@@ -1,0 +1,16 @@
+# Virtual environment. uv recreates it from pyproject.toml + uv.lock.
+.venv/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Eval outputs (commit the ones you cite in DESIGN.md by moving them to docs/)
+evals/results/
+
+# Local secrets and config. Never commit these.
+.env
+
+# macOS
+.DS_Store

@@ -1,0 +1,27 @@
+# Optional: only needed if you set up the trigger with "Cloud Build configuration file" instead of
+# the console's "Continuously deploy from a repository" Dockerfile option. See DEPLOY.md.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "$_REGION-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/the-tank:$COMMIT_SHA", "."]
+  - name: gcr.io/cloud-builders/docker
+    args: ["push", "$_REGION-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/the-tank:$COMMIT_SHA"]
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - the-tank
+      - --image=$_REGION-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/the-tank:$COMMIT_SHA
+      - --region=$_REGION
+      - --min-instances=1
+      - --max-instances=1
+      - --timeout=600
+      - --memory=1Gi
+      - --no-cpu-throttling
+      - --allow-unauthenticated
+substitutions:
+  _REGION: us-east1
+images:
+  - $_REGION-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/the-tank:$COMMIT_SHA
+options:
+  logging: CLOUD_LOGGING_ONLY
