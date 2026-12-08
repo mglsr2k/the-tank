@@ -38,6 +38,17 @@ app = FastAPI(title="The Tank")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 
+@app.middleware("http")
+async def revalidate_pages(request: Request, call_next):
+    """Make browsers check for a new version of the page, CSS and JS on every visit, so a redeploy
+    never leaves someone with a new page and an old stylesheet."""
+    resp = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.endswith((".css", ".js", ".html")):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 # --- helpers ---
 
 def _gc() -> None:
