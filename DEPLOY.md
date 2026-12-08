@@ -1,69 +1,68 @@
 # Deploying The Tank to Cloud Run
 
-Continuous deployment from GitHub: every push to `main` builds the Dockerfile with Cloud Build and deploys a new revision. This follows the course's "Deploying to Cloud Run from GitHub" guide.
+We follow the course guide "Deploying to Cloud Run from GitHub": Developer Connect links the GitHub repo, a Python buildpack builds it, and every push to `main` deploys a new revision. Two settings differ from the guide's defaults because The Tank keeps sessions in memory (see step 4).
 
-## 0. Check it works locally with real Gemini first
+Live service: https://the-tank-349752962523.us-east1.run.app (project `udita-mahi-agenticai-2`, region `us-east1`).
+
+## 0. Check it works locally first
 
 ```bash
 gcloud auth application-default login
 uv sync
-uv run app.py
+uv run app.py            # http://localhost:8000
+uv run pytest            # 20 offline tests
 ```
-
-Open http://localhost:8000, run the Strong preset end to end, and check the terminal for errors. Things to confirm on your account before deploying (they're the open questions from our brief):
-
-- **Web search** works: the research feed lists sources. If not, the investors fall back to the pitch alone and the feed says so.
-- **Thinking summaries** come back: the debrief shows "Gemini's thinking summary" under investor turns. If they never appear, the private notes still carry the debrief; drop "Inspecting reasoning tokens" from the README concept list.
-- **Thinking levels**: if a level is refused, `tank/llm.py` logs `thinking level ... refused` and retries without it. If you see that for `medium`, change Vera's `reasoning_effort` in `tank/personas.py` to one the model accepts.
 
 ## 1. One-time GCP setup
 
 ```bash
-PROJECT=$(gcloud config get-value project)
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com aiplatform.googleapis.com
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
+  aiplatform.googleapis.com secretmanager.googleapis.com developerconnect.googleapis.com
 
-# Cloud Run uses the default compute service account unless you pick another one. Let it call Gemini:
-PROJECT_NUMBER=$(gcloud projects describe $PROJECT --format='value(projectNumber)')
-gcloud projects add-iam-policy-binding $PROJECT \
+# Let the Cloud Run service account call Gemini on Vertex AI
+PROJECT_NUMBER=$(gcloud projects describe udita-mahi-agenticai-2 --format='value(projectNumber)')
+gcloud projects add-iam-policy-binding udita-mahi-agenticai-2 \
   --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
   --role="roles/aiplatform.user"
+# If asked for a condition, choose None.
 ```
 
-Set a budget alert in Billing > Budgets & alerts (for example $20) so a public URL can't surprise you.
+## 2. Connect the repo (Cloud Run console)
 
-## 2. Connect the repo (console)
+1. Cloud Run, then **Connect repository**, then **Continuously deploy from a repository**, then **Developer Connect**, then **Set up with Developer Connect**.
+2. Repository drop-down, then **Link new repository**, then **GitHub**. Install or reuse the Developer Connect GitHub app and give it access to `the-tank`.
+3. Branch `^main$`. Build type: **buildpack**, entrypoint:
+   ```
+   uvicorn app:app --host 0.0.0.0 --port $PORT
+   ```
 
-1. Push this repo to GitHub (private is fine; add the grader accounts as collaborators).
-2. Cloud Run > **Deploy container** > **Service** > **Continuously deploy from a repository**.
-3. **Set up with Cloud Build**: connect GitHub, pick the repo, branch `^main$`, build type **Dockerfile**, source location `/Dockerfile`.
-4. Service settings:
-   - Service name `the-tank`, any region (for example `us-east1`).
-   - Authentication: **Allow unauthenticated invocations**.
-   - Container port: `8080`.
-   - Memory `1 GiB`, CPU `1`.
-   - Request timeout: `600` seconds (streams stay open while the three investors work).
-   - **Minimum instances `1`, maximum instances `1`.** Sessions live in memory, so every request must reach the same warm instance.
-   - Variables (optional): `TANK_LOCATION=global`, `TANK_DAILY_CAP=400`.
-5. Create. The first build takes a few minutes.
+## 3. Columbia-only access
 
-`cloudbuild.yaml` is the same pipeline as a file, if you'd rather create the trigger with "Cloud Build configuration file".
+**Require authentication**, then **Identity-Aware Proxy (IAP)**, then **Edit Policy**, Principal 1: `columbia.edu`.
 
-## 3. Check the deployment
+## 4. Settings that differ from the guide's defaults
 
-```bash
-curl https://YOUR-URL/api/health
-# {"ok":true,"mock":false,"model":"vertex_ai/gemini-3.5-flash-lite","sessions":0}
-```
+| Setting | Value | Why |
+| --- | --- | --- |
+| Minimum instances | 1 | Sessions live in memory; a warm instance means no cold start for graders |
+| Maximum instances | 1 | Every request in a session must reach the same instance |
+| Request timeout | 600 s | Research and offers stream while three agents work in parallel |
+| Memory | 1 GiB | Headroom for LiteLLM and concurrent sessions |
 
-`mock` must be `false`. Then run the three README grader tasks on the live URL and put the URL in `README.md` and `submission.json`.
+Optional variables: `TANK_LOCATION=global`, `TANK_DAILY_CAP=400`.
 
-`/api/metrics` shows deal rate, extraction attempts, leaks blocked and average cost per session since the last deploy.
+## 5. Check the deployment
+
+Open `https://the-tank-349752962523.us-east1.run.app/api/health` while signed in with a Columbia account. It should show `"mock":false`. `/api/metrics` shows deal rate, extraction attempts, leaks blocked and average cost per session since the last deploy.
 
 ## Troubleshooting
 
 | Symptom | Likely cause |
 | --- | --- |
-| "Model call failed" / 403 in logs | The service account lacks `roles/aiplatform.user`, or the Vertex AI API isn't enabled |
-| "Session not found" mid-run | More than one instance: set max instances to 1 |
-| Research feed hangs then errors | Request timeout too short: set 600 s |
-| 429 "daily session cap" | Raise `TANK_DAILY_CAP` |
+| First build fails with `developerconnect.gitRepositoryLinks.fetchReadToken` denied | Permissions still provisioning: wait a minute, Cloud Build, then History, then Rebuild |
+| Build missing from Cloud Build history | Check the region selector: builds run in the Developer Connect connection's region |
+| 403 or "permission denied" from Vertex AI in the logs | The service account lacks `roles/aiplatform.user` |
+| "Session not found" midway through | More than one instance: set maximum instances to 1 |
+| Research feed errors after a long wait | Request timeout too short: set 600 s |
+
+The `Dockerfile` and `cloudbuild.yaml` in the repo are an alternative build path (Cloud Build trigger with a Dockerfile). The live service uses the buildpack above.

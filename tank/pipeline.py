@@ -165,6 +165,7 @@ def public_offer(session: Session, pid: str) -> dict:
         "in": st.offer is not None,
         "terms": st.offer.as_dict() if st.offer else None,
         "condition": st.condition,
+        "valuation_math": (st.decision or {}).get("valuation_math", "") if st.offer else "",
         "spoken": st.spoken,
         "scores": [{"criterion": s["criterion"], "score": s["score"]} for s in (st.decision or {}).get("scores", [])[:3]],
         "avg": st.avg_score,
@@ -233,7 +234,7 @@ def load_skip(session: Session, skip: dict) -> None:
         dec = InvestorDecision(
             scores=[CriterionScore(criterion=c, score=s, reason=r) for c, s, r in d["scores"]],
             private_note=d["private_note"], invest=True, offer_amount=amount, offer_equity_pct=equity,
-            condition=d["condition"], spoken_reason=d["spoken"],
+            condition=d["condition"], valuation_math=d.get("valuation_math", ""), spoken_reason=d["spoken"],
         )
         apply_decision(session, pid, dec)
     session.judge = {

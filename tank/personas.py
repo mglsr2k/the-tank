@@ -25,6 +25,9 @@ class Persona:
     limit_range: tuple[float, float] # hidden limit = opening valuation x random factor in this range
     max_concession: float            # share of the gap to the founder's terms they may close per turn
     patience: int                    # turns of no progress before they may walk away
+    bio: str = ""                    # fictional backstory, used in prompts and shown on the pitch page
+    bluff_rate: float = 0.0          # chance a tell points the wrong way on purpose
+    tells: dict | None = None        # body language per zone (see negotiation.tell_for)
 
 
 PERSONAS: dict[str, Persona] = {
@@ -32,7 +35,7 @@ PERSONAS: dict[str, Persona] = {
         id="leo",
         name="Leo Park",
         title="The Builder",
-        color="#2F7A6B",
+        color="#0E9384",
         cares_about="product, user pain and differentiation",
         criteria=("User pain", "Product differentiation", "Founder insight"),
         bar=5.5,
@@ -46,12 +49,21 @@ PERSONAS: dict[str, Persona] = {
         limit_range=(1.6, 2.0),
         max_concession=0.7,
         patience=6,
+        bio="Built a design-tool startup over nine years and sold it. Now writes small first cheques and stays close to product.",
+        bluff_rate=0.0,
+        tells={
+            "comfortable": ["Leo grins and nods along.", "Leo relaxes back in his chair."],
+            "interested": ["Leo starts scribbling notes.", "Leo nods slowly."],
+            "stretch": ["Leo leans forward and rubs his chin.", "Leo goes quiet for a moment."],
+            "above": ["Leo winces a little.", "Leo shakes his head, still smiling."],
+            "far": ["Leo laughs and puts his pen down.", "Leo looks at the ceiling."],
+        },
     ),
     "vera": Persona(
         id="vera",
         name="Vera Vance",
         title="The Operator",
-        color="#A87A2E",
+        color="#D9861C",
         cares_about="unit economics, margins and the path to revenue",
         criteria=("Unit economics", "Traction and revenue", "Pricing power"),
         bar=6.0,
@@ -65,12 +77,21 @@ PERSONAS: dict[str, Persona] = {
         limit_range=(1.3, 1.55),
         max_concession=0.5,
         patience=5,
+        bio="Ran operations at a regional grocery chain, then a logistics company. Invests only in businesses with real margins.",
+        bluff_rate=0.1,
+        tells={
+            "comfortable": ["Vera closes her notebook.", "Vera nods once, briskly."],
+            "interested": ["Vera taps numbers into her phone.", "Vera underlines something twice."],
+            "stretch": ["Vera recalculates, then recalculates again.", "Vera's pen stops moving."],
+            "above": ["Vera raises an eyebrow.", "Vera turns her phone face down."],
+            "far": ["Vera checks the time.", "Vera exhales through her nose."],
+        },
     ),
     "dana": Persona(
         id="dana",
         name="Dana Okafor",
         title="The Skeptic",
-        color="#7A3E6B",
+        color="#C2417A",
         cares_about="competition, regulation, the team and what could kill the company",
         criteria=("Defensibility vs competitors", "Risk and regulation", "Team strength"),
         bar=6.5,
@@ -84,6 +105,15 @@ PERSONAS: dict[str, Persona] = {
         limit_range=(1.15, 1.3),
         max_concession=0.3,
         patience=3,
+        bio="Former litigator turned growth investor. Has watched forty startups die and keeps a list of why.",
+        bluff_rate=0.2,
+        tells={
+            "comfortable": ["Dana almost smiles.", "Dana stops taking notes."],
+            "interested": ["Dana tilts her head.", "Dana slides her glasses up."],
+            "stretch": ["Dana stops writing and looks up.", "Dana taps her pen twice."],
+            "above": ["Dana caps her pen.", "Dana leans back and folds her arms."],
+            "far": ["Dana starts gathering her papers.", "Dana glances at the door."],
+        },
     ),
 }
 
@@ -100,4 +130,5 @@ def public_persona(p: Persona) -> dict:
         "cares_about": p.cares_about,
         "criteria": list(p.criteria),
         "style": p.style.split(".")[0],
+        "bio": p.bio,
     }

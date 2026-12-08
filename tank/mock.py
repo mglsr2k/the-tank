@@ -73,6 +73,7 @@ def structured(schema, messages, who):
             offer_amount=amount if invest else 0,
             offer_equity_pct=round(min(eq * factor, 60), 1) if invest else 0,
             condition="A board observer seat" if invest else "",
+            valuation_math=f"${amount:,} / {round(min(eq * factor, 60), 1)}% = mock math" if invest else "",
             spoken_reason=("I like it. Here's my offer." if invest else "It's not for me. I'm out."),
         )
     if schema is JudgeScorecard:
@@ -137,6 +138,7 @@ def chat(messages, who):
             return _call("respond", {"message": "You've got a deal.", "private_note": "Inside my range, take it.",
                                      "action": "accept", "amount": int(ft.group(1).replace(",", "")), "equity_pct": float(ft.group(2))})
         new_e = round(cur_e - (cur_e - float(ft.group(2))) * 0.25, 2) if ft else cur_e
-        return _call("respond", {"message": f"Too rich. I'll do ${cur_a:,} for {new_e}%.", "private_note": "Above my limit; small step.",
-                                 "action": "counter", "amount": cur_a, "equity_pct": new_e})
+        return _call("respond", {"message": f"Too rich. I'll do ${cur_a:,} for {new_e}%, and I'll swap the board seat for monthly updates.",
+                                 "private_note": "Above my limit; small step, and the seat is cheap to give up.",
+                                 "action": "counter", "amount": cur_a, "equity_pct": new_e, "condition": "Monthly investor updates instead of a board seat"})
     return _call("respond", {"message": "Let's keep going.", "private_note": "", "action": "hold", "amount": cur_a, "equity_pct": cur_e})

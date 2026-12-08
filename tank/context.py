@@ -60,7 +60,9 @@ class Terms:
         return {"amount": self.amount, "equity_pct": round(self.equity_pct, 2), "valuation": round(self.valuation)}
 
     def __str__(self) -> str:
-        return f"${self.amount:,} for {self.equity_pct:g}% (${self.valuation:,.0f} valuation)"
+        v = self.valuation
+        short = f"${v / 1e6:.2f}M".replace(".00M", "M") if v >= 1e6 else f"${v:,.0f}"
+        return f"${self.amount:,} for {self.equity_pct:g}% ({short} valuation)"
 
 
 @dataclass
@@ -81,6 +83,7 @@ class Turn:
     thinking: str = ""              # Gemini thinking summary, investor turns only
     tool_trace: list = field(default_factory=list)  # what the harness ran this turn
     flags: list = field(default_factory=list)       # guardrail flags raised this turn
+    tell: dict | None = None                        # body language shown with this reply: text, zone, bluff
 
 
 @dataclass
@@ -96,6 +99,7 @@ class Negotiation:
     stalled_turns: int = 0
     status: str = "open"            # open | final | deal | walked_founder | walked_investor | timeout
     deal: Terms | None = None
+    condition: str = ""             # the investor's current condition (can be traded during the negotiation)
     extraction_attempts: list[str] = field(default_factory=list)
     leaks_blocked: int = 0
     coach: dict | None = None

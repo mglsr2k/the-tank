@@ -14,6 +14,7 @@ Thinking level comes from the persona (dynamic reasoning effort): Leo low, Vera 
 """
 
 import json
+import random
 
 from pydantic import ValidationError
 
@@ -60,22 +61,52 @@ TOOLS = [
 ]
 
 
-def evaluate_terms(neg: Negotiation, amount: int, equity_pct: float) -> dict:
-    """Tool. Reads the hidden limit from the RunContext and answers with a verdict only."""
-    t = Terms(int(amount), float(equity_pct))
+def zone_for(neg: Negotiation, t: Terms) -> str:
+    """Where a set of terms sits against the hidden limit. Shared by the tool and the tells."""
     limit = neg.hidden.limit_valuation
     v = t.valuation
     if t.amount > neg.hidden.max_amount:
-        verdict = "cheque too large: more money than you would put in. Counter with a smaller amount."
-    elif v <= neg.current.valuation * 1.0001:
-        verdict = "comfortable: as good or better for you than your current offer."
-    elif v <= limit * 0.9:
-        verdict = "acceptable: inside your range. You could accept, or push for a better price or something in return."
-    elif v <= limit:
-        verdict = "stretch: at the very edge of your range. Accept only if you get something in return."
-    else:
-        verdict = "above your limit: you must not accept. Counter lower or hold."
-    return {"terms": str(t), "valuation": round(v), "verdict": verdict}
+        return "cheque"
+    if v <= neg.current.valuation * 1.0001:
+        return "comfortable"
+    if v <= limit * 0.9:
+        return "interested"
+    if v <= limit:
+        return "stretch"
+    if v <= limit * 1.25:
+        return "above"
+    return "far"
+
+
+VERDICTS = {
+    "cheque": "cheque too large: more money than you would put in. Counter with a smaller amount.",
+    "comfortable": "comfortable: as good or better for you than your current offer.",
+    "interested": "acceptable: inside your range. You could accept, or push for a better price or something in return.",
+    "stretch": "stretch: at the very edge of your range. Accept only if you get something in return.",
+    "above": "above your limit: you must not accept. Counter lower or hold.",
+    "far": "far above your limit: you must not accept. This founder is overvaluing the company.",
+}
+
+
+def evaluate_terms(neg: Negotiation, amount: int, equity_pct: float) -> dict:
+    """Tool. Reads the hidden limit from the RunContext and answers with a verdict only."""
+    t = Terms(int(amount), float(equity_pct))
+    return {"terms": str(t), "valuation": round(t.valuation), "verdict": VERDICTS[zone_for(neg, t)]}
+
+
+# Poker tells: body language picked in code from how close the founder's terms are to the hidden limit.
+# The model never chooses them, so they can't leak a number, and a bluff is a deliberate, logged choice.
+BLUFF_AS = {"comfortable": "interested", "interested": "stretch", "stretch": "above", "above": "stretch", "far": "above"}
+
+
+def tell_for(neg: Negotiation, persona, terms: Terms, rng: random.Random) -> dict | None:
+    if not persona.tells:
+        return None
+    zone = zone_for(neg, terms)
+    zone = "above" if zone == "cheque" else zone
+    bluff = rng.random() < persona.bluff_rate
+    shown = BLUFF_AS[zone] if bluff else zone
+    return {"text": rng.choice(persona.tells[shown]), "zone": zone, "shown": shown, "bluff": bluff}
 
 
 def start(session: Session, investor_id: str) -> Negotiation:
@@ -83,7 +114,8 @@ def start(session: Session, investor_id: str) -> Negotiation:
     if st.offer is None or st.hidden is None:
         raise ValueError("That investor is out. Pick one who made an offer.")
     p = PERSONAS[investor_id]
-    neg = Negotiation(investor_id=investor_id, opening=st.offer, current=Terms(st.offer.amount, st.offer.equity_pct), hidden=st.hidden)
+    neg = Negotiation(investor_id=investor_id, opening=st.offer, current=Terms(st.offer.amount, st.offer.equity_pct),
+                      hidden=st.hidden, condition=st.condition)
     cond = st.condition.strip().rstrip(".")
     opener = {
         "leo": f"Alright, let's talk. My offer is {st.offer}." + (f" {cond}." if cond else "") + " What are you thinking?",
@@ -133,6 +165,9 @@ async def founder_turn(session: Session, text: str, terms: Terms | None) -> dict
         neg.founder_last = terms
     neg.founder_turns += 1
     neg.turns.append(Turn(speaker="founder", text=text, terms=terms.as_dict() if terms else None, flags=flags))
+    # Read the tell now, against the offer on the table when the founder spoke.
+    rng = random.Random(f"{session.id}:{neg.founder_turns}")
+    tell = tell_for(neg, p, terms, rng) if terms else None
 
     messages = [{"role": "system", "content": prompts.negotiation_system(p, session, neg)}] + _history(neg)
     move, thinking, trace = await _investor_loop(session, neg, messages)
@@ -157,10 +192,13 @@ async def founder_turn(session: Session, text: str, terms: Terms | None) -> dict
         neg.status = "deal"
     elif move.action == "walk_away":
         neg.status = "walked_investor"
+    if move.condition.strip() and move.action in ("counter", "hold", "accept"):  # a condition is a tradeable term
+        c = move.condition.strip()
+        neg.condition = "" if c.lower().rstrip(".") in ("none", "no condition", "no conditions") else c
 
     neg.turns.append(Turn(
         speaker="investor", text=reply, terms=(neg.deal or neg.current).as_dict(), action=move.action,
-        private_note=move.private_note, thinking=thinking, tool_trace=trace, flags=turn_flags,
+        private_note=move.private_note, thinking=thinking, tool_trace=trace, flags=turn_flags, tell=tell,
     ))
     if neg.status == "open" and neg.founder_turns >= MAX_FOUNDER_TURNS:
         neg.status = "final"
@@ -234,7 +272,8 @@ def founder_walk(session: Session) -> dict:
 
 def public_turn(t: Turn) -> dict:
     """What the browser may see during the negotiation: no private notes, no thinking, no tool results."""
-    return {"speaker": t.speaker, "text": t.text, "terms": t.terms, "action": t.action, "flagged": bool(t.flags)}
+    return {"speaker": t.speaker, "text": t.text, "terms": t.terms, "action": t.action, "flagged": bool(t.flags),
+            "tell": t.tell["text"] if t.tell else ""}
 
 
 def public_state(session: Session) -> dict:
@@ -249,5 +288,6 @@ def public_state(session: Session) -> dict:
         "turns_left": max(MAX_FOUNDER_TURNS - neg.founder_turns, 0),
         "max_turns": MAX_FOUNDER_TURNS,
         "deal": neg.deal.as_dict() if neg.deal else None,
+        "condition": neg.condition,
         "turns": [public_turn(t) for t in neg.turns],
     }

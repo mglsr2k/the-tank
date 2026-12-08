@@ -1,0 +1,125 @@
+{
+  "_note": "Gold dataset: 12 real pitches from the US TV show Shark Tank (seasons 2-6), described in our own words from public write-ups. Each entry has what the founders said at pitch time (product, traction, ask) and what actually happened. 'deal' means an on-air equity deal; a loan or royalty-only offer that the founder turned down counts as no deal. Real deals often fell through or changed after the show; we score the on-air outcome. Outcomes are knowable from the web, so run with research off (the default) or the investors' Google searches may find the answer.",
+  "pitches": [
+    {
+      "id": "scrub-daddy", "season": 4, "deal": true, "deal_amount": 200000, "deal_equity_pct": 20,
+      "company": "Scrub Daddy", "one_liner": "A smiley-face kitchen sponge that turns firm in cold water and soft in warm water.",
+      "problem": "Ordinary sponges scratch surfaces, smell, and stay one texture.",
+      "solution": "A patented sponge that changes texture with water temperature.",
+      "market": "Household cleaning tools sold through grocery and big-box retail.",
+      "traction": "About $100K in sales so far; carried in a handful of supermarkets.",
+      "ask_amount": 100000, "ask_equity_pct": 10,
+      "sources": ["https://www.sharktankblog.com/business/scrub-daddy", "https://marketrealist.com/p/most-successful-shark-tank-company"]
+    },
+    {
+      "id": "bombas", "season": 6, "deal": true, "deal_amount": 200000, "deal_equity_pct": 17.5,
+      "company": "Bombas", "one_liner": "Premium athletic socks; for every pair sold, a pair goes to a homeless shelter.",
+      "problem": "Socks are the most requested item at homeless shelters, and most socks are uncomfortable and wear out.",
+      "solution": "Socks engineered for comfort over two years of development, sold online with a buy-one-give-one model.",
+      "market": "Direct-to-consumer apparel; socks are a multibillion-dollar category.",
+      "traction": "$450K in sales in the first nine months, online only; expect about $1.1M this year. A recent venture round valued the company at $4M.",
+      "ask_amount": 200000, "ask_equity_pct": 5,
+      "sources": ["https://www.sharktankblog.com/business/bombas", "https://www.success.com/how-bombas-socks-survived-the-shark-tank"]
+    },
+    {
+      "id": "squatty-potty", "season": 6, "deal": true, "deal_amount": 350000, "deal_equity_pct": 10,
+      "company": "Squatty Potty", "one_liner": "A toilet footstool that puts you in a healthier position on the toilet.",
+      "problem": "Sitting on a standard toilet bends the colon and makes going harder, contributing to constipation.",
+      "solution": "A simple stool that tucks around the toilet base and raises the feet.",
+      "market": "Bath and wellness products through retail and online.",
+      "traction": "Expecting about $7M in sales this year with roughly $1M in profit. Wants help ramping manufacturing and getting into stores.",
+      "ask_amount": 350000, "ask_equity_pct": 5,
+      "sources": ["https://www.sharktankblog.com/business/squatty-potty", "https://bizzbucket.co/squatty-potty-shark-tank-update"]
+    },
+    {
+      "id": "tipsy-elves", "season": 5, "deal": true, "deal_amount": 100000, "deal_equity_pct": 10,
+      "company": "Tipsy Elves", "one_liner": "Outrageous holiday sweaters and party outfits sold online.",
+      "problem": "Ugly-sweater parties are popular, but people end up with thrift-store sweaters that don't fit or look good.",
+      "solution": "Designed-on-purpose novelty sweaters and costumes for holidays and events.",
+      "market": "Seasonal and novelty apparel, mostly online.",
+      "traction": "About $370K in sales in the first year and close to $1M the following year, almost all online and concentrated in the holiday season.",
+      "ask_amount": 100000, "ask_equity_pct": 5,
+      "sources": ["https://www.sharktankblog.com/business/tipsy-elves", "https://www.wikipedia.org/wiki/Nick_Morton"]
+    },
+    {
+      "id": "cousins-maine-lobster", "season": 4, "deal": true, "deal_amount": 55000, "deal_equity_pct": 15,
+      "company": "Cousins Maine Lobster", "one_liner": "A food truck selling authentic Maine lobster rolls in Los Angeles.",
+      "problem": "Fresh, authentic Maine lobster is hard to find on the West Coast.",
+      "solution": "A lobster-shack-on-wheels with lobster shipped from Maine, plus a planned online store.",
+      "market": "Food trucks and casual dining in Southern California, with franchising potential.",
+      "traction": "Open two months with one truck and $150K in sales. Wants money for a second truck.",
+      "ask_amount": 55000, "ask_equity_pct": 5,
+      "sources": ["https://www.tastingtable.com/1411692/cousins-maine-lobster-after-shark-tank-interview", "https://www.success.com/?p=29958"]
+    },
+    {
+      "id": "breathometer", "season": 5, "deal": true, "deal_amount": 1000000, "deal_equity_pct": 30,
+      "company": "Breathometer", "one_liner": "A small breathalyzer that plugs into your smartphone.",
+      "problem": "People don't know if they're safe to drive, and personal breathalyzers are bulky and expensive.",
+      "solution": "A plug-in sensor with an app that estimates blood alcohol level.",
+      "market": "Consumer health gadgets; plans to expand into other breath-based health tests.",
+      "traction": "About $140K in early sales and preorders. Plans to raise a $1M venture round within 60 days.",
+      "ask_amount": 250000, "ask_equity_pct": 10,
+      "sources": ["https://www.sharktankblog.com/business/breathometer", "https://www.mobihealthnews.com/news/breathometer-tops-1m-sales-smartphone-breathalyzer"]
+    },
+    {
+      "id": "kisstixx", "season": 3, "deal": true, "deal_amount": 200000, "deal_equity_pct": 40,
+      "company": "KissTixx", "one_liner": "Pairs of lip balms with flavors that combine when two people kiss.",
+      "problem": "Lip balm is boring; couples want something fun.",
+      "solution": "Matched lip-balm pairs sold as gifts and novelty items.",
+      "market": "Lip care and novelty gifts sold through drugstores and retailers.",
+      "traction": "$80K in sales over about a year. Just received a purchase order from Walgreens worth about $500K.",
+      "ask_amount": 200000, "ask_equity_pct": 20,
+      "sources": ["https://www.sharktankblog.com/business/kisstixx", "https://looper.com/1272667/whatever-happened-kisstixx-after-shark-tank"]
+    },
+    {
+      "id": "doorbot", "season": 5, "deal": false, "deal_amount": 0, "deal_equity_pct": 0,
+      "company": "DoorBot", "one_liner": "A Wi-Fi doorbell with a camera so you can see and talk to visitors from your phone.",
+      "problem": "You can't see who's at the door when you're away, and burglars ring doorbells to check if a house is empty.",
+      "solution": "A video doorbell that retails for about $100 and costs about $82 to make, streaming to a smartphone app.",
+      "market": "Smart-home and home-security devices.",
+      "traction": "About $1M in sales in the first nine months, $250K in the last month alone, all online.",
+      "ask_amount": 700000, "ask_equity_pct": 10,
+      "sources": ["https://www.slashgear.com/1906933/what-happened-doorbot-shark-tank-season-5", "https://www.imdb.com/title/tt3263264/plotsummary"]
+    },
+    {
+      "id": "the-lip-bar", "season": 6, "deal": false, "deal_amount": 0, "deal_equity_pct": 0,
+      "company": "The Lip Bar", "one_liner": "Vegan, cocktail-inspired lipsticks in bold colors.",
+      "problem": "Mainstream cosmetics are full of harsh ingredients and offer few bold shades for many skin tones.",
+      "solution": "A vegan lipstick line sold online and through pop-up 'lip bars'.",
+      "market": "Cosmetics, a large but very crowded market.",
+      "traction": "About $126K in sales over two years in business.",
+      "ask_amount": 125000, "ask_equity_pct": 20,
+      "sources": ["https://www.thelist.com/1338033/what-happened-the-lip-bar-after-shark-tank", "https://www.sharktankblog.com/business/the-lip-bar"]
+    },
+    {
+      "id": "hammer-and-nails", "season": 6, "deal": false, "deal_amount": 0, "deal_equity_pct": 0,
+      "company": "Hammer & Nails", "one_liner": "A nail salon and grooming shop for men, designed like a man cave.",
+      "problem": "Men want grooming services but feel out of place in traditional nail salons.",
+      "solution": "Manicures, pedicures and shaves in a man-cave setting, with memberships. Plans to franchise.",
+      "market": "Men's grooming services in major cities.",
+      "traction": "One location; about $150K in revenue in its first seven months.",
+      "ask_amount": 200000, "ask_equity_pct": 20,
+      "sources": ["https://www.sharktankblog.com/business/hammer-and-nails", "https://rickeysmileymorningshow.com/1720205/entrepreneur-rejected-by-shark-tank-gets-200k-from-investors-after-show-airs"]
+    },
+    {
+      "id": "copa-di-vino", "season": 2, "deal": false, "deal_amount": 0, "deal_equity_pct": 0,
+      "company": "Copa di Vino", "one_liner": "Premium wine sold by the glass in a sealed, single-serve cup.",
+      "problem": "You can't easily enjoy a glass of wine on the go without a bottle and a corkscrew.",
+      "solution": "A patented sealed single-serve wine cup, filled with the founder's own wine.",
+      "market": "Wine and ready-to-drink beverages in grocery, convenience and events.",
+      "traction": "$500K in sales in five months on the market, plus about $800K in open orders. Already in major grocery chains.",
+      "ask_amount": 600000, "ask_equity_pct": 20,
+      "sources": ["https://m.imdb.com/title/tt1684810/plotsummary", "https://www.kiplinger.com/slideshow/business/T049-S001-8-shark-tank-fails-that-turned-into-big-successes/index.html"]
+    },
+    {
+      "id": "eco-nuts", "season": 4, "deal": false, "deal_amount": 0, "deal_equity_pct": 0,
+      "company": "Eco Nuts", "one_liner": "Natural laundry detergent made from soap nuts, a berry shell that releases soap in water.",
+      "problem": "Conventional detergents use harsh chemicals and plastic packaging.",
+      "solution": "Soap-nut shells used in place of liquid or powder detergent.",
+      "market": "Natural and eco-friendly household cleaning products.",
+      "traction": "On track for about $250K in sales this year.",
+      "ask_amount": 175000, "ask_equity_pct": 15,
+      "sources": ["https://www.gobankingrates.com/money/business/businesses-that-turned-down-shark-tank-deals/"]
+    }
+  ]
+}

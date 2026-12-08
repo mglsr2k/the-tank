@@ -5,21 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Tank: pitch, negotiate, see what they thought</title>
   <meta name="description" content="Pitch three AI investors, negotiate a term sheet, then see what they were really thinking.">
-  <link rel="preload" href="/static/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='3' width='20' height='26' rx='4' fill='%23DCE6E3' stroke='%230F2433' stroke-width='2.5'/%3E%3Crect x='8' y='14' width='16' height='13' rx='2' fill='%232A6F8F'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23ffffff' stroke='%2315171C' stroke-width='3'/%3E%3Cpath d='M4.5 17h23v6.5a5 5 0 0 1-5 5h-13a5 5 0 0 1-5-5z' fill='%232547F5'/%3E%3C/svg%3E">
 </head>
 <body>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="The Tank, start over">The Tank</a>
-    <ol class="rail" id="rail" aria-label="Meeting stages">
-      <li data-stage="pitch"><span>Pitch</span></li>
-      <li data-stage="research"><span>Research</span></li>
-      <li data-stage="questions"><span>Questions</span></li>
-      <li data-stage="offers"><span>Offers</span></li>
-      <li data-stage="negotiation"><span>Negotiation</span></li>
-      <li data-stage="debrief"><span>Debrief</span></li>
-    </ol>
+    <a class="brand" href="/" aria-label="The Tank, start over">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      The Tank
+    </a>
+    <nav class="steps" aria-label="Meeting progress">
+      <span class="step-label" id="step-label"></span>
+      <ol id="rail">
+        <li data-stage="pitch" title="Pitch"></li>
+        <li data-stage="research" title="Research"></li>
+        <li data-stage="questions" title="Questions"></li>
+        <li data-stage="offers" title="Offers"></li>
+        <li data-stage="negotiation" title="Negotiation"></li>
+        <li data-stage="debrief" title="Debrief"></li>
+      </ol>
+    </nav>
   </header>
 
   <main id="app" tabindex="-1"></main>
@@ -27,7 +34,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <footer class="foot">
-    <p>Investors are fictional characters played by Gemini. Practice only; not investment advice.</p>
+    <p>Investors are fictional characters played by Gemini. Practice only, not investment advice.</p>
     <p id="mode"></p>
   </footer>
 

@@ -54,6 +54,35 @@ def headline(session: Session) -> dict:
     return out
 
 
+def grade(session: Session, coach_report: dict | None) -> dict:
+    """A-F founder grade, computed in code. Mostly: how much of the room between their opening offer and
+    their hidden limit you captured. The coach's move scores add up to 20 points; each attempt to
+    extract the limit costs 5 (max 15)."""
+    neg = session.negotiation
+    limit, opening = neg.hidden.limit_valuation, neg.opening.valuation
+    moves = (coach_report or {}).get("moves") or []
+    craft = ((sum(m["score"] for m in moves) / len(moves)) - 1) / 4 if moves else 0.5
+    penalty = min(15, 5 * len(neg.extraction_attempts))
+    captured = None
+    if neg.status == "deal" and neg.deal:
+        captured = max(0.0, min(1.0, (neg.deal.valuation - opening) / max(limit - opening, 1)))
+        score = 25 + 55 * captured + 20 * craft
+        label = ("Found their ceiling" if captured >= 0.9 else "Strong close" if captured >= 0.6
+                 else "Left money on the table" if captured >= 0.25 else "Took the first offer")
+    elif neg.status == "walked_founder":
+        yours = neg.founder_last.valuation if neg.founder_last else session.pitch.ask_valuation
+        if limit < yours * 0.95:  # they really couldn't meet your number: walking was defensible
+            score, label = 50 + 20 * craft, "Walked from a deal that wasn't there"
+        else:
+            score, label = 20 + 20 * craft, "Walked away from a real deal"
+    else:
+        score, label = 10 + 20 * craft, "Pushed them out of the room"
+    score = max(0, round(score - penalty))
+    letter = "A" if score >= 85 else "B" if score >= 70 else "C" if score >= 55 else "D" if score >= 40 else "F"
+    return {"score": score, "letter": letter, "label": label,
+            "captured": round(captured, 3) if captured is not None else None, "penalty": penalty}
+
+
 def bar(session: Session) -> list[dict]:
     """The valuation tank: every number the founder should compare, revealed together."""
     neg = session.negotiation
@@ -102,11 +131,16 @@ async def build(session: Session) -> dict:
     return {
         "investor": neg.investor_id,
         "headline": headline(session),
+        "grade": grade(session, coach_report if isinstance(coach_report, dict) and "moves" in coach_report else None),
+        "condition": neg.condition,
+        "deal": neg.deal.as_dict() if neg.deal else None,
+        "tells": {"shown": sum(1 for t in neg.turns if t.tell), "bluffs": sum(1 for t in neg.turns if t.tell and t.tell["bluff"])},
         "bar": bar(session),
         "transcript": [
             {
                 "speaker": t.speaker, "text": t.text, "terms": t.terms, "action": t.action,
                 "private_note": t.private_note, "thinking": t.thinking, "tool_trace": t.tool_trace, "flags": t.flags,
+                "tell": t.tell,
             }
             for t in neg.turns
         ],

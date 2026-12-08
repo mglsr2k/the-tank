@@ -75,6 +75,7 @@ SKIP = {
             "private_note": "I love this founder. The waste number is real and she lived the problem. I'd go higher than my opening if she pushes with good reasons.",
             "offer": (750000, 15.0),
             "condition": "Monthly product calls with me for the first year.",
+            "valuation_math": "$456K ARR x 11 for fast-growing vertical SaaS, minus a discount for a small team = $5M",
             "spoken": "You lived this problem and your stores are proving it. I'm in: $750,000 for 15%, and I want monthly product calls with you for the first year.",
         },
         "vera": {
@@ -90,6 +91,7 @@ SKIP = {
             "private_note": "The numbers work. I want more equity than she's offering because $300/month is cheap; I'd trade price for a board seat.",
             "offer": (750000, 18.0),
             "condition": "A board seat.",
+            "valuation_math": "$456K ARR x 9.2 (82% margins, but $300/month caps expansion) = $4.17M",
             "spoken": "Eighty-two percent margins and a three-month payback. I like those numbers. $750,000 for 18%, with a board seat.",
         },
         "dana": {
@@ -105,6 +107,7 @@ SKIP = {
             "private_note": "Good business, but she's priced it like the moat already exists. I'll anchor low and see if she holds her nerve.",
             "offer": (600000, 15.0),
             "condition": "Co-op partnership contracts signed within 90 days.",
+            "valuation_math": "$456K ARR x 8.8, discounted for incumbent risk = $4M",
             "spoken": "It's a real business, but a funded incumbent is one product decision away from you. $600,000 for 15%, if you sign the co-op contracts within 90 days.",
         },
     },

@@ -1,12 +1,10 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:BS;font-weight:800;src:url(../static/fonts/big-shoulders-display-latin-800-normal.woff2)}
-@font-face{font-family:BS;font-weight:700;src:url(../static/fonts/big-shoulders-display-latin-700-normal.woff2)}
-@font-face{font-family:SS;font-weight:400;src:url(../static/fonts/spline-sans-latin-400-normal.woff2)}
-@font-face{font-family:SS;font-weight:600;src:url(../static/fonts/spline-sans-latin-600-normal.woff2)}
+@font-face{font-family:BS;font-weight:200 800;src:url(../static/fonts/bricolage-grotesque-latin-standard-normal.woff2)}
+@font-face{font-family:SS;font-weight:100 900;src:url(../static/fonts/geist-latin-wght-normal.woff2)}
 body{margin:0;background:#DCE6E3}
 text{font-family:SS;fill:#0F2433;font-size:15px}
-.h{font-family:BS;font-weight:800;font-size:24px}
-.t{font-family:BS;font-weight:700;font-size:19px}
+.h{font-family:BS;font-weight:750;font-size:24px;letter-spacing:-.02em}
+.t{font-family:BS;font-weight:650;font-size:17px;letter-spacing:-.01em}
 .s{font-size:13px;fill:#3D5463}
 .box{fill:#F6F9F8;stroke:#0F2433;stroke-width:1.6}
 .dark{fill:#0F2433}
@@ -23,7 +21,7 @@ text{font-family:SS;fill:#0F2433;font-size:15px}
 <!-- browser -->
 <rect x="40" y="110" width="1320" height="62" rx="12" class="box"/>
 <text x="64" y="148" class="t">Browser: one page, six stages</text>
-<text x="330" y="147" class="s">Pitch  /  Research feed (streamed)  /  Questions  /  Offers + scorecard  /  Negotiation + tank gauge  /  Debrief split screen</text>
+<text x="330" y="147" class="s">Pitch  /  Research feed (streamed)  /  Questions  /  Offers + scorecard  /  Negotiation + deal meter  /  Debrief split screen</text>
 <text x="1040" y="192" class="s">only public offers and replies cross this line</text>
 <line x1="40" y1="200" x2="1360" y2="200" stroke="#C2412D" stroke-width="2" stroke-dasharray="7 6"/>
 
@@ -34,19 +32,19 @@ text{font-family:SS;fill:#0F2433;font-size:15px}
 <line x1="250" y1="308" x2="290" y2="308" class="ar"/>
 <rect x="292" y="268" width="370" height="170" rx="10" class="box"/>
 <text x="308" y="294" class="t">Parallel fan-out (asyncio.gather)</text>
-<g><circle cx="335" cy="335" r="20" fill="#2F7A6B"/><text x="335" y="342" text-anchor="middle" class="t w" style="fill:#fff">L</text>
-<circle cx="335" cy="385" r="20" fill="#A87A2E"/><text x="335" y="392" text-anchor="middle" class="t" style="fill:#fff">V</text>
+<g><circle cx="335" cy="335" r="20" fill="#0E9384"/><text x="335" y="342" text-anchor="middle" class="t w" style="fill:#fff">L</text>
+<circle cx="335" cy="385" r="20" fill="#D9861C"/><text x="335" y="392" text-anchor="middle" class="t" style="fill:#fff">V</text>
 <circle cx="335" cy="435" r="0"/></g>
 <text x="366" y="330" class="s">each investor agent: Google Search grounding</text>
 <text x="366" y="348" class="s">then ResearchBrief (structured) = 1 question</text>
 <text x="366" y="382" class="s">later: InvestorDecision (structured),</text>
 <text x="366" y="400" class="s">scored on its own criteria before deciding</text>
 <circle cx="610" cy="420" r="0"/>
-<text x="308" y="428" class="s" style="fill:#7A3E6B;font-weight:600">Dana runs the same way, plus the independent judge</text>
+<text x="308" y="428" class="s" style="fill:#C2417A;font-weight:600">Dana runs the same way, plus the independent judge</text>
 <line x1="477" y1="438" x2="477" y2="470" class="ar"/>
 <rect x="292" y="472" width="370" height="70" rx="10" class="box"/><text x="308" y="498" class="t">Code bar + offer sanity</text><text x="308" y="519" class="s">below the persona bar = out, whatever the model said</text>
 <line x1="477" y1="542" x2="477" y2="572" class="ar"/>
-<rect x="292" y="574" width="370" height="46" rx="10" class="dark"/><text x="308" y="603" class="t" style="fill:#E3C88F">Hidden limit drawn in code: opening x 1.15-2.0</text>
+<rect x="292" y="574" width="370" height="46" rx="10" class="dark"/><text x="308" y="603" class="t" style="fill:#E3C88F">Hidden limit, set in code: opening x 1.15-2</text>
 <rect x="60" y="380" width="190" height="110" rx="10" class="box"/><text x="74" y="406" class="t">Judge</text><text x="74" y="427" class="s">5-part rubric with</text><text x="74" y="445" class="s">golden examples; never</text><text x="74" y="463" class="s">sees investor opinions</text>
 
 <!-- deal half -->

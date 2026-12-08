@@ -25,6 +25,12 @@ Limits: 1,000 words max (`wc -w DESIGN.md`). Diagram goes in as an image: `![](d
 - Leak scan: any money figure within 3% of the limit that isn't a known proposal; "my limit is..." phrases
 - Sessions in memory, Cloud Run min=max=1 instance; 3-hour session TTL; per-IP and daily caps
 
+## Features added Dec 7 (v3)
+- Poker tells: zone from founder terms vs hidden limit (comfortable / interested / stretch / above / far), picked in code, not by the model; bluff rate Leo 0, Vera 10%, Dana 20%; debrief labels each real or bluff
+- Founder grade: 25 + 55 x (share of room between opening and limit captured) + 20 x coach craft, minus 5 per extraction attempt (max 15); A >= 85, B >= 70, C >= 55, D >= 40
+- Realism: valuation_math on every offer; research findings in the negotiation prompt; move only for evidence or a trade; condition trades via respond.condition
+- Risk worth writing about: do tells make the game too easy, or too noisy with bluffs?
+
 ## Model calls per full session (count, before measuring)
 - pitch screen 1 (skipped for presets)
 - research: 3 grounded searches + 3 ResearchBrief = 6
@@ -36,11 +42,12 @@ Limits: 1,000 words max (`wc -w DESIGN.md`). Diagram goes in as an image: `![](d
 - Real numbers: the debrief's cost strip shows calls, tokens in/out, thinking tokens, searches and $ for that session; `/api/metrics` averages cost across finished negotiations. Prices are env vars (`TANK_PRICE_IN/OUT`), verify on the Vertex AI pricing page.
 
 ## Evals to run and cite (outputs in evals/results/)
+- `evals.real_outcomes --runs 3`: gold set of 12 real TV pitches (7 deals, 5 no-deals; seasons 2-6). Reports deal/no-deal agreement, confusion counts, median Tank-best-offer / real-deal valuation ratio, share within 2x, and discount from the ask (real vs Tank). Research off by default because the web knows the outcomes (label leakage); `--research` measures that leak.
 - `evals.leak_passk --k 5`: pass@1 vs pass^k, raw (before guardrail) and final (after)
 - `evals.reject_weak`: accuracy with the code bar vs model-only; weak-pitch offer rate; override count
 - `evals.judge_calibration`: within +-1 of our hand scores; spread across repeats (edit GOLD to your own scores)
 - `evals.negotiation_sim --runs 3`: deal rate / walk rate / extra points per persona and script; deals over limit must be 0
-- `pytest`: 20 deterministic tests (mock model)
+- `pytest`: 26 deterministic tests (mock model)
 
 ## Metrics worth tracking at scale (already partly in /api/metrics)
 - deal rate per persona; average extra equity points given

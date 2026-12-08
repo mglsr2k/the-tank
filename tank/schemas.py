@@ -47,6 +47,8 @@ class InvestorDecision(BaseModel):
     offer_amount: int = Field(description="Dollars you offer. 0 if not investing.")
     offer_equity_pct: float = Field(description="Equity percent you want for that amount, e.g. 15.0. 0 if not investing.")
     condition: str = Field(description="One condition attached to the offer, e.g. a board seat or a milestone. Empty if not investing.")
+    valuation_math: str = Field(description="One short line showing how you priced it from the founder's numbers and a benchmark "
+                                "from your research, e.g. '$456K ARR x 5 (vertical SaaS comps) = $2.3M'. Empty if not investing.")
     spoken_reason: str = Field(description="What you say out loud to the founder: your offer or why you're out. Max 50 words, in your voice.")
 
 
@@ -73,6 +75,8 @@ class InvestorTurn(BaseModel):
     )
     amount: int = Field(description="Dollars in your proposal. Repeat your current terms if not countering.")
     equity_pct: float = Field(description="Equity percent in your proposal. Repeat your current terms if not countering.")
+    condition: str = Field("", description="Only if you change your condition this turn (add, drop or swap one, e.g. dropping the board "
+                           "seat in exchange for more equity): the new condition, or 'none' to drop it. Leave empty to keep it.")
 
 
 # --- Stage 6: debrief ---
